@@ -1,0 +1,8 @@
+{
+  "name": "DdiziProvider Repo",
+  "description": "DDizi Türkçe dizi kataloğu ve bölüm oynatma sağlayıcısı",
+  "manifestVersion": 1,
+  "pluginLists": [
+    "https://raw.githubusercontent.com/celikcanom571-ctrl/cs-eklenti-1/builds/plugins.json"
+  ]
+}
