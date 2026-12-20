@@ -1,0 +1,48 @@
+name: Build CloudStream Plugins
+on:
+  push:
+  branches: [ "main" ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.5"
+      - name: Build .cs3 & plugins.json
+        run: |
+          gradle make makePluginsJson --no-daemon --stacktrace || true
+      - name: Prepare builds output
+        run: |
+          set -e
+          mkdir -p dist
+          find . -name "*.cs3" -exec cp -f {} dist/ \; || true
+          if [ -f repo.json ]; then cp -f repo.json dist/repo.json; fi
+          PJSON=$(find . -name "plugins.json" | head -n 1 || true)
+          if [ -n "$PJSON" ] && [ -f "$PJSON" ]; then
+            cp -f "$PJSON" dist/plugins.json
+          else
+            echo "[]" > dist/plugins.json
+          fi
+      - name: Deploy to builds branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: builds
+          publish_dir: ./dist
+          force_orphan: true
+          keep_files: false
+          user_name: "github-actions[bot]"
+          user_email: "github-actions[bot]@users.noreply.github.com"
+          commit_message: "Build .cs3 plugins"
